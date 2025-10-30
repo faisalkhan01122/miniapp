@@ -10,11 +10,17 @@
 // }
 
 // export default App;
-
 import React, { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- Data Mockups ---
+// --- Utility Functions ---
+
+/**
+ * Helper to get random value within a range
+ */
+const getRandom = (min, max) => Math.random() * (max - min) + min;
+
+// --- Data Mockups (Unchanged) ---
 
 // Mock data for the two cameras
 const cameraFeeds = [
@@ -23,7 +29,7 @@ const cameraFeeds = [
     title: "Tropical Shoreline Camera",
     location: "Hawaii, USA",
     imageUrl:
-      "https://d2j6dbq0eux0bg.cloudfront.net/images/66610504/2636936256.jpg", // Darkened placeholder for theme
+      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80",
     mockStreamUrl:
       "https://www.youtube.com/embed/E-m4B1xJ5bI?autoplay=1&mute=0",
   },
@@ -32,19 +38,19 @@ const cameraFeeds = [
     title: "Sunset Surf Camera",
     location: "California Coast, USA",
     imageUrl:
-      "https://cdn-imgix.headout.com/tour/7064/TOUR-IMAGE/b2c74200-8da7-439a-95b6-9cad1aa18742-4445-dubai-img-worlds-of-adventure-tickets-02.jpeg?w=1041.6000000000001&h=651&crop=faces&auto=compress%2Cformat&fit=min", // Darkened placeholder for theme
+      "https://images.unsplash.com/photo-1518638150340-f706e86654de?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80",
     mockStreamUrl:
       "https://www.youtube.com/embed/QY4b4mQ2x30?autoplay=1&mute=0",
   },
 ];
 
-// Mock data for features (Updated colors for the new dark theme)
+// Mock data for features
 const features = [
   {
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        className="h-8 w-8 text-cyan-400"
+        className="h-8 w-8 text-[#5C5C5C]" // Icon color adjusted
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -64,7 +70,7 @@ const features = [
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        className="h-8 w-8 text-cyan-400"
+        className="h-8 w-8 text-[#5C5C5C]" // Icon color adjusted
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -73,7 +79,7 @@ const features = [
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+          d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
         />
       </svg>
     ),
@@ -84,7 +90,7 @@ const features = [
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        className="h-8 w-8 text-cyan-400"
+        className="h-8 w-8 text-[#5C5C5C]" // Icon color adjusted
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -104,7 +110,7 @@ const features = [
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        className="h-8 w-8 text-cyan-400"
+        className="h-8 w-8 text-[#5C5C5C]" // Icon color adjusted
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -117,238 +123,159 @@ const features = [
         />
       </svg>
     ),
-    title: "Custom Weather Overlays",
+    title: "Weather Overlays",
     description: "Integrated live surf and weather data.",
   },
 ];
 
-// Mock Logo Data for Background Advertising (These are kept slightly visible as they are meant to be ads)
-const logoData = [
-  {
-    id: 1,
-    name: "AquaStream",
-    color: "text-sky-300",
-    size: "w-20 h-20",
-    delay: 0.1,
-  },
-  {
-    id: 2,
-    name: "WaveTech",
-    color: "text-emerald-300",
-    size: "w-24 h-24",
-    delay: 0.3,
-  },
-  {
-    id: 3,
-    name: "Oceanic Inc.",
-    color: "text-indigo-300",
-    size: "w-16 h-16",
-    delay: 0.5,
-  },
-  {
-    id: 4,
-    name: "TideWatch",
-    color: "text-fuchsia-300",
-    size: "w-28 h-28",
-    delay: 0.7,
-  },
-  {
-    id: 5,
-    name: "CoastGuard",
-    color: "text-orange-300",
-    size: "w-20 h-20",
-    delay: 0.9,
-  },
-  {
-    id: 6,
-    name: "DeepBlue",
-    color: "text-cyan-300",
-    size: "w-22 h-22",
-    delay: 1.1,
-  },
-  {
-    id: 7,
-    name: "SurfPro",
-    color: "text-teal-300",
-    size: "w-18 h-18",
-    delay: 0.2,
-  },
-  {
-    id: 8,
-    name: "ReefSense",
-    color: "text-blue-300",
-    size: "w-26 h-26",
-    delay: 0.4,
-  },
+const famousLogos = [
+  "https://cdn.svgporn.com/logos/adidas.svg",
+  "https://cdn.svgporn.com/logos/apple.svg",
+  "https://cdn.svgporn.com/logos/google.svg",
+  "https://cdn.svgporn.com/logos/nike.svg",
+  "https://cdn.svgporn.com/logos/tesla.svg",
+  "https://cdn.svgporn.com/logos/samsung.svg",
+  "https://cdn.svgporn.com/logos/microsoft.svg",
+  "https://cdn.svgporn.com/logos/amazon.svg",
+  "https://cdn.svgporn.com/logos/ibm.svg",
+  "https://cdn.svgporn.com/logos/sony.svg",
+  "https://cdn.svgporn.com/logos/intel.svg",
+  "https://cdn.svgporn.com/logos/bmw.svg",
+  "https://cdn.svgporn.com/logos/starbucks.svg",
+  "https://cdn.svgporn.com/logos/spacex.svg",
+  "https://cdn.svgporn.com/logos/meta.svg",
+  "https://cdn.svgporn.com/logos/discord.svg",
+  "https://cdn.svgporn.com/logos/instagram.svg",
+  "https://cdn.svgporn.com/logos/pinterest.svg",
+  "https://cdn.svgporn.com/logos/slack.svg",
+  "https://cdn.svgporn.com/logos/youtube.svg",
 ];
 
-// --- Components ---
+// const getRandom = (min, max) => Math.random() * (max - min) + min;
 
-/**
- * Generates randomized positions for the floating logos.
- */
-const generateRandomPositions = (count) => {
-  const positions = [];
-  for (let i = 0; i < count; i++) {
-    positions.push({
-      x: Math.random() * 80 + 10,
-      y: Math.random() * 80 + 10,
-      rotate: Math.random() * 360,
-      scale: Math.random() * 0.5 + 0.5,
-    });
-  }
-  return positions;
-};
+const ImmersiveLogoBackground = () => {
+  const numLogos = 32; // More logos for density
 
-/**
- * Component for the Animated, Randomly Placed Background Logos.
- * Kept visible but subtle as they represent mock advertising.
- */
-const FloatingLogos = () => {
-  const positions = useMemo(() => generateRandomPositions(logoData.length), []);
-
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[5] opacity-20">
-      {" "}
-      {/* Slightly lower opacity */}
-      {logoData.map((logo, index) => (
-        <motion.div
-          key={logo.id}
-          className={`absolute ${logo.color} ${logo.size} font-black uppercase flex items-center justify-center`}
-          style={{
-            top: `${positions[index].y}%`,
-            left: `${positions[index].x}%`,
-            filter: "blur(1px)",
-          }}
-          initial={{ opacity: 0, scale: 0, rotate: 0 }}
-          animate={{
-            opacity: 1,
-            scale: positions[index].scale,
-            rotate: positions[index].rotate + 360,
-            y: [0, 10, -10, 0],
-            x: [0, -10, 10, 0],
-          }}
-          transition={{
-            duration: 12 + Math.random() * 5,
-            repeat: Infinity,
-            repeatType: "reverse",
-            ease: "easeInOut",
-            delay: logo.delay,
-          }}
-        >
-          <span className="text-xl sm:text-2xl font-extrabold opacity-60 select-none text-center leading-none">
-            {logo.name}
-          </span>
-        </motion.div>
-      ))}
-    </div>
-  );
-};
-
-/**
- * NEW: Subtle, slow-moving atmospheric waves/orbs for depth.
- * This is designed to be highly attractive but NOT POP.
- */
-const AtmosphericWaves = () => {
-  const shapes = useMemo(() => {
-    return Array.from({ length: 12 }).map((_, i) => ({
-      id: i,
-      // Start positions further out to simulate drifting in
-      x: Math.random() * 120 - 10,
-      y: Math.random() * 120 - 10,
-      size: Math.random() * 100 + 150, // Much larger for soft glow
-      duration: Math.random() * 20 + 30, // Very slow motion: 30s to 50s
-      delay: Math.random() * 10,
-      // Very low opacity, capped at 0.05 max
-      opacity: Math.random() * 0.03 + 0.01,
-      offsetX: Math.random() > 0.5 ? 5 : -5, // Simple drift direction
-      offsetY: Math.random() > 0.5 ? 5 : -5,
-    }));
+  const logoInstances = useMemo(() => {
+    const instances = [];
+    for (let i = 0; i < numLogos; i++) {
+      instances.push({
+        id: i,
+        url: famousLogos[i % famousLogos.length],
+        // Logos placed closer (less spread)
+        x: getRandom(10, 90),
+        y: getRandom(10, 90),
+        duration: getRandom(55, 80),
+        delay: getRandom(0, 15),
+        xOffset: getRandom(-6, 6),
+        yOffset: getRandom(-6, 6),
+        scale: getRandom(1.1, 1.6),
+        rotation: getRandom(-25, 25),
+      });
+    }
+    return instances;
   }, []);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[2]">
-      {/* Background gradient with subtle noise */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-950 opacity-90" />
-      <div
-        className="absolute inset-0 bg-white opacity-[0.03]"
-        style={{
-          // Subtle diagonal line texture pattern
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zm1 5v1H0z'/%3E%3C/g%3E%3C/svg%3E\")",
-          backgroundAttachment: "fixed",
-        }}
-      />
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]">
+      {/* Subtle background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0a0a0a15] to-[#0a0a0a60] z-[2]" />
 
-      {/* Floating abstract shapes (waves) - Deep Blue for subtlety */}
-      {shapes.map((shape) => (
-        <motion.div
-          key={shape.id}
-          // Using a deep blue/indigo color to avoid the bright cyan "pop"
-          className="absolute rounded-full bg-indigo-700"
+      {/* Soft radial glow for cinematic depth */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05),transparent_75%)] z-[2]" />
+
+      {logoInstances.map((instance) => (
+        <motion.img
+          key={instance.id}
+          src={instance.url}
+          alt="Brand Logo"
+          className="absolute object-contain mix-blend-soft-light"
           style={{
-            width: shape.size,
-            height: shape.size,
-            top: `${shape.y}%`,
-            left: `${shape.x}%`,
-            opacity: shape.opacity,
-            filter: "blur(50px)", // Extreme blur for pure glow effect
-            zIndex: -1,
+            top: `${instance.y}%`,
+            left: `${instance.x}%`,
+            width: `${getRandom(8, 15)}rem`, // ⬅️ Larger logos
+            height: `${getRandom(8, 15)}rem`,
+            filter:
+              "grayscale(80%) opacity(0.28) brightness(1.15) contrast(120%) blur(0.3px) drop-shadow(0 5px 12px rgba(0,0,0,0.1))",
+            transformOrigin: "center",
           }}
-          initial={{ y: shape.y, x: shape.x }}
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = "https://placehold.co/150x150/EEE/666?text=LOGO";
+          }}
+          initial={{
+            x: 0,
+            y: 0,
+            scale: instance.scale,
+            rotate: instance.rotation,
+            opacity: 0,
+          }}
           animate={{
-            // Very slow, gentle drift motion
-            y: [shape.y, shape.y + shape.offsetY, shape.y],
-            x: [shape.x, shape.x + shape.offsetX, shape.x],
+            x: [0, instance.xOffset, 0],
+            y: [0, instance.yOffset, 0],
+            scale: [instance.scale, instance.scale + 0.1, instance.scale],
+            rotate: [
+              instance.rotation,
+              instance.rotation + 10,
+              instance.rotation,
+            ],
+            opacity: [0, 0.4, 0.4, 0.35, 0],
           }}
           transition={{
-            duration: shape.duration,
+            duration: instance.duration,
             repeat: Infinity,
             repeatType: "mirror",
             ease: "easeInOut",
-            delay: shape.delay,
+            delay: instance.delay,
           }}
         />
       ))}
     </div>
   );
 };
-
 /**
- * Component for the static camera preview card.
- * Dark, high-contrast card for the new theme.
+ * Component for the static camera preview card. (Refined for off-white theme)
  */
 const CameraCard = ({ feed, onSelect }) => {
   return (
     <motion.div
-      className="bg-slate-800/60 rounded-2xl shadow-2xl overflow-hidden cursor-pointer
-               flex flex-col transform transition-all duration-300 ease-out border border-slate-700 backdrop-blur-sm"
+      className="group bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer
+                 flex flex-col transform transition-all duration-300 ease-out border border-[#E0D9CC] hover:border-[#CEC4B1]"
       initial={{ opacity: 0, y: 30, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.5, type: "tween" }}
       whileHover={{
-        scale: 1.02,
-        boxShadow: "0 0 40px rgba(56, 189, 248, 0.4)", // Neon blue glow on hover
-        borderColor: "#38bdf8", // Cyan-400 border on hover
+        scale: 1.03,
+        boxShadow: "0 18px 35px rgba(0, 0, 0, 0.12)", // More pronounced but soft shadow
+        y: -5,
       }}
       onClick={() => onSelect(feed)}
     >
       <div className="relative aspect-video overflow-hidden">
+        {/* Static Image Preview */}
         <img
           src={feed.imageUrl}
           alt={feed.title}
-          className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition duration-700 group-hover:scale-110"
           onError={(e) => {
             e.target.onerror = null;
             e.target.src =
-              "https://d2j6dbq0eux0bg.cloudfront.net/images/66610504/2636936256.jpg";
+              "https://placehold.co/1200x800/E0D9CC/4A4A4A?text=FEED+UNAVAILABLE";
           }}
         />
+        {/* Subtle Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+
+        {/* Location Badge */}
+        <div className="absolute top-4 left-4 bg-white/80 backdrop-blur-sm text-[#5C5C5C] px-3 py-1 rounded-full text-sm font-medium border border-[#E0D9CC]">
+          {feed.location}
+        </div>
+
         {/* Play Icon Overlay */}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition duration-300">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover:opacity-100 transition duration-500">
           <motion.div
-            className="p-5 bg-cyan-500 rounded-full text-white shadow-xl shadow-cyan-500/50"
-            whileHover={{ scale: 1.1 }}
+            className="p-5 bg-[#CEC4B1] rounded-full text-white shadow-lg" // Solid color, white icon
+            whileHover={{ scale: 1.15 }}
             whileTap={{ scale: 0.9 }}
           >
             <svg
@@ -366,22 +293,39 @@ const CameraCard = ({ feed, onSelect }) => {
           </motion.div>
         </div>
       </div>
-      <div className="p-6 flex flex-col flex-grow text-white">
-        <h3 className="text-2xl font-bold mb-1 leading-tight text-cyan-400">
+      <div className="p-6 flex flex-col flex-grow text-[#5C5C5C]">
+        <h3 className="text-2xl font-bold mb-2 leading-tight text-[#4A4A4A]">
           {feed.title}
         </h3>
-        <p className="text-md text-slate-400 mb-4">{feed.location}</p>
+        <p className="text-sm text-[#7D7A7A] mb-6 leading-relaxed">
+          Live streaming from one of the world's most beautiful coastal
+          locations
+        </p>
         <motion.button
           onClick={(e) => {
             e.stopPropagation();
             onSelect(feed);
           }}
-          className="mt-auto w-full bg-cyan-600 text-white py-3 rounded-xl font-semibold text-lg
-                     hover:bg-cyan-500 transition duration-200 shadow-lg shadow-cyan-600/40"
+          className="mt-auto w-full bg-[#CEC4B1] text-white py-4 rounded-xl font-semibold text-lg
+                     hover:bg-[#B1A690] transition duration-300 shadow-md hover:shadow-lg"
           whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.99, y: 0 }}
+          whileTap={{ scale: 0.98, y: 0 }}
         >
-          Access Live Feed
+          <span className="flex items-center justify-center">
+            Watch Live Stream
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
         </motion.button>
       </div>
     </motion.div>
@@ -389,7 +333,7 @@ const CameraCard = ({ feed, onSelect }) => {
 };
 
 /**
- * Component for the Stream Modal (Now Dark Glass).
+ * Component for the Stream Modal (Refined for off-white theme)
  */
 const StreamModal = ({ selectedStream, onClose }) => {
   if (!selectedStream) return null;
@@ -429,34 +373,62 @@ const StreamModal = ({ selectedStream, onClose }) => {
     >
       {/* Backdrop */}
       <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-md"
+        className="absolute inset-0 bg-black/30 backdrop-blur-sm" // Lighter backdrop
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
       />
 
-      {/* Modal Content - Dark, translucent panel */}
+      {/* Modal Content - Off-white, elegant panel */}
       <motion.div
-        className="bg-slate-800/80 rounded-t-3xl shadow-2xl p-6 sm:p-10 w-full max-w-7xl relative border-t-8 border-cyan-500 text-white backdrop-blur-lg"
+        className="bg-white rounded-t-3xl shadow-2xl p-6 sm:p-10 lg:p-12 w-full max-w-7xl relative border-t-4 border-[#CEC4B1] text-[#4A4A4A] backdrop-blur-md"
         variants={modalVariants}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <h2
-          id="modal-title"
-          className="text-4xl font-extrabold text-white mb-6 border-b-2 border-cyan-500 pb-3"
-        >
-          {selectedStream.title}{" "}
-          <span className="text-xl text-cyan-400 font-normal ml-2">
-            {selectedStream.location}
-          </span>
-        </h2>
+        <div className="flex items-start justify-between mb-6">
+          <div>
+            <h2
+              id="modal-title"
+              className="text-3xl sm:text-4xl font-extrabold text-[#4A4A4A]"
+            >
+              {selectedStream.title}
+            </h2>
+            <p className="text-lg sm:text-xl text-[#7D7A7A] font-normal mt-2">
+              {selectedStream.location}
+            </p>
+          </div>
 
-        {/* Mock Video Player (RTSP/YouTube Embed Placeholder) */}
-        <div className="aspect-video bg-slate-900 rounded-xl overflow-hidden relative shadow-inner shadow-cyan-900/50">
+          {/* Close Button */}
+          <motion.button
+            className="p-3 text-[#5C5C5C] bg-[#F8F8F8] hover:bg-[#E0D9CC] rounded-full transition shadow-md"
+            onClick={onClose}
+            aria-label="Close Stream"
+            whileHover={{ scale: 1.1, rotate: 90 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6 sm:h-7 sm:w-7"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </motion.button>
+        </div>
+
+        {/* Mock Video Player */}
+        <div className="aspect-video bg-[#E0D9CC] rounded-2xl overflow-hidden relative shadow-xl border border-[#CEC4B1]">
           <iframe
             className="absolute inset-0 w-full h-full"
             src={selectedStream.mockStreamUrl}
@@ -467,39 +439,22 @@ const StreamModal = ({ selectedStream, onClose }) => {
           ></iframe>
         </div>
 
-        <p className="text-lg text-slate-300 mt-6">
-          This stream is delivered using our **Ultra-Low Latency** proprietary
-          protocol, ensuring you see the action as it happens.
-        </p>
-
-        {/* Close Button */}
-        <button
-          className="absolute top-5 right-5 p-3 text-slate-300 bg-slate-700/50 hover:bg-slate-700 rounded-full transition shadow-md"
-          onClick={onClose}
-          aria-label="Close Stream"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-7 w-7"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
+        <div className="mt-6 p-4 bg-[#F8F8F8] rounded-xl border border-[#E0D9CC]">
+          <p className="text-sm sm:text-lg text-[#5C5C5C]">
+            <span className="text-[#4A4A4A] font-semibold">
+              Ultra-Low Latency:
+            </span>{" "}
+            This stream is delivered using our proprietary protocol, ensuring
+            you see the coastal action as it happens in near real-time.
+          </p>
+        </div>
       </motion.div>
     </motion.div>
   );
 };
 
 /**
- * Main Application Component (Deep Azure Glassmorphism)
+ * Main Application Component (Off-white, minimalist theme)
  */
 const App = () => {
   const [selectedStream, setSelectedStream] = useState(null);
@@ -513,121 +468,174 @@ const App = () => {
   }, []);
 
   return (
-    // Base: Dark Background with subtle gradient
-    <div className="min-h-screen bg-slate-900 font-[Inter] relative overflow-hidden text-white">
-      {/* Z-0: Subtle atmospheric background waves/orbs */}
-      <AtmosphericWaves />
+    // Base: Off-White Background with subtle noise
+    <div className="min-h-screen bg-[#F8F8F8] font-[Inter] relative overflow-hidden text-[#4A4A4A]">
+      {/* Background with subtle grain texture matching light theme */}
+      <div
+        className="absolute inset-0 bg-white opacity-40 z-0"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23BDBDBD' fill-opacity='0.1' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zm1 5v1H0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
+          backgroundAttachment: "fixed",
+        }}
+      />
 
-      {/* Z-5: Floating, animated advertising logos (Still subtle, but slightly more visible than the waves) */}
-      <FloatingLogos />
+      {/* Immersive Logo Background (Subtle & Visible) */}
+      <ImmersiveLogoBackground />
 
-      {/* Z-10: Main Content Container */}
-      <div className="relative z-10 container mx-auto p-4 sm:p-8 pt-16 pb-20">
-        {/* Header Section - Clean and Professional Branding */}
-        <motion.header
-          className="text-center mb-16 relative z-10"
-          initial={{ opacity: 0, y: -40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, type: "spring" }}
-        >
-          <div className="flex justify-center items-center mb-4">
-            <div className="p-2 bg-cyan-500 rounded-full shadow-lg shadow-cyan-500/30">
-              {/* Simplified logo icon */}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 text-slate-900"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+      {/* Main Content Wrapper */}
+      <div className="relative z-10 min-h-screen">
+        <div className="container mx-auto p-4 sm:p-8 pt-16 pb-20">
+          {/* Header Section */}
+          <motion.header
+            className="text-center mb-12 sm:mb-16 relative z-10"
+            initial={{ opacity: 0, y: -40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, type: "spring" }}
+          >
+            <motion.div
+              className="flex justify-center items-center mb-6"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring" }}
+            >
+              {/* Logo Icon - Adjusted for off-white theme */}
+              <div className="p-3 bg-[#CEC4B1] rounded-2xl shadow-md">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-8 w-8 text-white" // White icon for contrast
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M2.5 3A1.5 1.5 0 001 4.5v4A1.5 1.5 0 002.5 10h6A1.5 1.5 0 0010 8.5v-4A1.5 1.5 0 008.5 3h-6zm11 2A1.5 1.5 0 0012 6.5v7a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5v-7A1.5 1.5 0 0017.5 5h-4zm-10 7A1.5 1.5 0 002 13.5v2A1.5 1.5 0 003.5 17h6a1.5 1.5 0 001.5-1.5v-2A1.5 1.5 0 009.5 12h-6z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              {/* Title Color Adjusted */}
+              <h1
+                className="text-5xl sm:text-6xl font-extrabold tracking-tighter ml-4 text-[#4A4A4A]"
+                style={{ textShadow: "0 0 5px rgba(0, 0, 0, 0.05)" }}
               >
-                <path d="M5.5 10a.5.5 0 01.5-.5h8a.5.5 0 010 1H6a.5.5 0 01-.5-.5z" />
-                <path
-                  fillRule="evenodd"
-                  d="M3.204 15.176a.5.5 0 01-.132-.387l-.094-.94c-.035-.353.111-.692.392-.883l7.98-5.32c.28-.187.643-.178.917.027l7.99 6.014c.25.188.35.485.267.76l-.16.541a.5.5 0 01-.476.368H3.204z"
-                  clipRule="evenodd"
-                />
-              </svg>
+                <span className="text-[#5C5C5C]">OCEAN</span>
+                <span className="text-[#B1A690]">WATCH</span>{" "}
+                {/* Slightly darker accent for contrast */}
+              </h1>
+            </motion.div>
+
+            <motion.h2
+              className="text-4xl sm:text-6xl font-extrabold text-[#4A4A4A] tracking-tight leading-tight mb-6"
+              style={{ textShadow: "0 0 5px rgba(0, 0, 0, 0.03)" }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              Live Coastal Streams
+            </motion.h2>
+            <motion.p
+              className="text-xl sm:text-2xl text-[#7D7A7A] mt-4 font-light max-w-4xl mx-auto leading-relaxed"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+            >
+              Experience Coastal Views in Real-Time from Around the World
+            </motion.p>
+          </motion.header>
+
+          {/* Core Content Area: Off-white, modern panel */}
+          <motion.div
+            className="bg-white rounded-3xl shadow-xl p-6 sm:p-10 lg:p-12 border border-[#E0D9CC] max-w-6xl mx-auto"
+            style={{ boxShadow: "0 15px 45px rgba(0, 0, 0, 0.1)" }} // Stronger but soft shadow
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: 0.3,
+              duration: 0.7,
+              type: "spring",
+              stiffness: 70,
+            }}
+          >
+            <motion.h3
+              className="text-2xl sm:text-3xl font-bold mb-10 text-center text-[#4A4A4A]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              Available Live Feeds
+            </motion.h3>
+
+            {/* Camera Feeds - Responsive Grid (Uses CameraCard) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {cameraFeeds.map((feed, index) => (
+                <motion.div
+                  key={feed.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 + index * 0.1, duration: 0.5 }}
+                >
+                  <CameraCard feed={feed} onSelect={handleOpenStream} />
+                </motion.div>
+              ))}
             </div>
-            <h1 className="text-5xl font-extrabold tracking-tighter ml-3">
-              <span className="text-white">COAST</span>
-              <span className="text-cyan-400">VIEW</span>
-            </h1>
-          </div>
 
-          <h2 className="text-6xl sm:text-7xl font-extrabold text-white tracking-tight">
-            High-Definition Coastal Feeds.
-          </h2>
-          <p className="text-xl sm:text-2xl text-slate-400 mt-4 font-normal max-w-4xl mx-auto">
-            Experience the world's most beautiful shorelines in real-time 4K
-            quality.
-          </p>
-        </motion.header>
+            {/* Feature Highlights - Responsive Grid */}
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center pt-12 mt-12 border-t border-[#E0D9CC]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+            >
+              {features.map((feature, index) => (
+                <motion.div
+                  key={index}
+                  className="flex flex-col items-center p-6 bg-[#F8F8F8] rounded-xl border border-[#E0D9CC]"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.9 + index * 0.1, duration: 0.5 }}
+                  whileHover={{
+                    scale: 1.05,
+                    backgroundColor: "#FFFFFF", // Pure white on hover
+                    borderColor: "#CEC4B1", // Darker border on hover
+                    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.08)", // Subtle hover shadow
+                  }}
+                >
+                  <div className="p-4 bg-[#CEC4B1] text-white rounded-2xl mb-4 shadow-inner shadow-[#B1A690] border border-[#B1A690]">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#4A4A4A] mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-[#7D7A7A] leading-relaxed">
+                    {feature.description}
+                  </p>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
 
-        {/* Core Content Area: Dark Glass Panel */}
-        <motion.div
-          className="bg-slate-800/50 rounded-3xl shadow-2xl p-6 sm:p-10 lg:p-12 border border-cyan-800 max-w-6xl mx-auto backdrop-blur-xl"
-          style={{ boxShadow: "0 0 50px rgba(44, 189, 248, 0.25)" }} // Custom blue shadow for glow
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            delay: 0.3,
-            duration: 0.7,
-            type: "spring",
-            stiffness: 70,
-          }}
-        >
-          <h3 className="text-3xl font-bold mb-10 text-center text-cyan-400">
-            Choose Your Live Location
-          </h3>
-
-          {/* Camera Feeds */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {cameraFeeds.map((feed) => (
-              <CameraCard
-                key={feed.id}
-                feed={feed}
-                onSelect={handleOpenStream}
-              />
-            ))}
-          </div>
-
-          {/* Feature Highlights */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center pt-10 mt-10 border-t border-slate-700">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                className="flex flex-col items-center p-4 bg-slate-700/50 rounded-lg border border-slate-600"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 + index * 0.1, duration: 0.5 }}
-                whileHover={{ scale: 1.05, backgroundColor: "#1e293b" }}
-              >
-                <div className="p-3 bg-cyan-900/50 text-cyan-400 rounded-full mb-3 shadow-inner shadow-cyan-900">
-                  {feature.icon}
-                </div>
-                <h3 className="text-lg font-semibold text-white mb-1">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-slate-400">{feature.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Footer */}
-        <motion.footer
-          className="mt-20 text-center text-slate-500 text-sm p-4"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.0, duration: 0.5 }}
-        >
-          <p>
-            COASTVIEW - Ocean Surveillance. All Rights Reserved &copy;{" "}
-            {new Date().getFullYear()}.
-          </p>
-        </motion.footer>
+          {/* Footer */}
+          <motion.footer
+            className="mt-16 sm:mt-20 text-center p-4"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.0, duration: 0.5 }}
+          >
+            <div className="bg-[#F8F8F8] rounded-2xl p-6 border border-[#E0D9CC]">
+              <p className="text-[#7D7A7A] text-sm mb-2">
+                Powered by OceanWatch Technology - Partners & Sponsors Worldwide
+              </p>
+              <p className="text-[#B1A690] text-xs">
+                OceanWatch - Coastal Surveillance Network. All Rights Reserved
+                &copy; {new Date().getFullYear()}.
+              </p>
+            </div>
+          </motion.footer>
+        </div>
       </div>
 
-      {/* Stream Modal (on top of the current page) */}
+      {/* Stream Modal (Handles the overlay for the selected live stream) */}
       <AnimatePresence>
         {selectedStream && (
           <StreamModal
